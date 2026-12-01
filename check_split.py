@@ -18,11 +18,14 @@ EXT = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 
 def main() -> int:
     base = pathlib.Path(sys.argv[1]).resolve()
-    cache = pickle.load(open(sys.argv[2], "rb"))
+    with open(sys.argv[2], "rb") as fh:
+        cache = pickle.load(fh)
     cutoff = float(sys.argv[3]) if len(sys.argv) > 3 else 0.55
 
     groups: dict[str, list[np.ndarray]] = {}
-    for r in csv.DictReader((base / "groups.csv").open()):
+    with (base / "groups.csv").open() as fh:
+        rows = list(csv.DictReader(fh))
+    for r in rows:
         if r["group"].startswith("_") or not r["bbox"]:
             continue
         # The scan cached faces under the ORIGINAL top-level path.

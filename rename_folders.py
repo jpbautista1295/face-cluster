@@ -68,7 +68,8 @@ def main() -> int:
 
     manifest = base / "groups.csv"
     if applied and manifest.exists() and not args.dry_run:
-        rows = list(csv.DictReader(manifest.open()))
+        with manifest.open() as fh:
+            rows = list(csv.DictReader(fh))
         changed = sum(1 for r in rows if r["group"] in applied)
         for r in rows:
             if r["group"] in applied:

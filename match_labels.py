@@ -18,13 +18,11 @@ import pickle
 import sys
 import time
 
-import numpy as np
-
 EXT = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 # Bucket names that are not a person's name. "person_" matters because
 # unnamed clusters may be promoted to a reference root's top level, and
 # must not then be mistaken for an identity called "Person_000".
-NOT_A_LABEL = ("cluster_", "no_face", "person_", "_", ".")
+NOT_A_LABEL = ("cluster_", "no_face", "noface", "person_", "_", ".")
 
 
 def log(m: str) -> None:
@@ -69,13 +67,15 @@ class Embedder:
         self.cache: dict = {}
         if cache_path.exists():
             try:
-                self.cache = pickle.load(cache_path.open("rb")) or {}
+                with cache_path.open("rb") as fh:
+                    self.cache = pickle.load(fh) or {}
             except Exception:
                 self.cache = {}
         self.hits = self.misses = 0
 
     def faces(self, p: pathlib.Path):
         """-> list of (embedding, bbox) for one image."""
+        import numpy as np
         try:
             st = p.stat()
         except OSError:
@@ -107,6 +107,8 @@ class Embedder:
 
 
 def main() -> int:
+    import numpy as np
+
     ap = argparse.ArgumentParser()
     ap.add_argument("target", type=pathlib.Path)
     ap.add_argument("--refs", type=pathlib.Path, nargs="+", required=True)
@@ -156,7 +158,8 @@ def main() -> int:
 
     # ---- gather the clusters to test ------------------------------------
     manifest = base / "groups.csv"
-    rows = list(csv.DictReader(manifest.open()))
+    with manifest.open() as fh:
+        rows = list(csv.DictReader(fh))
     by_group: dict[str, list[tuple[str, tuple]]] = {}
     for r in rows:
         if not r["bbox"] or r["group"].startswith("_"):

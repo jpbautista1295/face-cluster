@@ -62,6 +62,20 @@ for it survives.
 | `promote.py` | Lift a cluster folder's groups into its parent directory |
 | `rename_folders.py` | Rename folders, keeping `groups.csv` in step |
 
+## Tests
+
+Stdlib `unittest` only -- no model download, no GPU, and none of the
+heavy dependencies needed:
+
+```sh
+python3 -m unittest discover -s tests
+```
+
+59 tests. The emphasis is on `flatten.py`, the one script that deletes
+photos: its tests assert that a loose original is removed only when
+another hardlink to the same inode survives, and that a file with no
+surviving link is kept even though that leaves the layout untidy.
+
 ## Install
 
 Needs Python 3.9+. On a PEP-668 distribution (Debian 12/13 and similar)
